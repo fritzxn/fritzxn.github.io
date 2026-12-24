@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#e60012">
+<link rel="icon" href="data:,">
+<title>FriTz, learning rust</title>
+<meta name="description" content="learning rust 🦀 self-taught, no cs degree. posting as i go.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,400;0,600;0,800;1,600;1,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e60012; --red2:#ff1e2d; --black:#0b0b0d; --ink:#141416;
+  --white:#fff; --paper:#f4f1ea; --grey:#b9b9be;
+  --display:"Anton",Impact,sans-serif;
+  --body:"Archivo",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip;background:var(--red)}
+body{
+  font-family:var(--body);background:var(--black);color:var(--white);
+  overflow-x:clip;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+::selection{background:var(--black);color:var(--white)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+.halftone{
+  background-image:radial-gradient(rgba(0,0,0,.28) 1.6px,transparent 1.7px);
+  background-size:14px 14px;
+}
+.halftone-light{
+  background-image:radial-gradient(rgba(255,255,255,.16) 1.6px,transparent 1.7px);
+  background-size:14px 14px;
+}
+
+/* ---------- fixed top bar ---------- */
+.topbar{
+  position:fixed;inset:0 0 auto 0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px clamp(14px,4vw,40px);
+  transition:background .45s cubic-bezier(.22,1,.36,1);
+}
+.topbar.scrolled{background:rgba(11,11,13,.97)}
+.brand{
+  font-family:var(--display);font-size:22px;letter-spacing:.04em;text-decoration:none;
+  background:var(--black);color:var(--white);padding:5px 16px 3px 12px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);
+  transform:skewX(-6deg);min-height:40px;display:inline-flex;align-items:center;
+}
+.brand em{font-style:normal;color:var(--red2)}
+.topnav{display:flex;gap:4px}
+.topnav a{
+  font-family:var(--display);font-size:13px;letter-spacing:.08em;text-decoration:none;
+  padding:11px 12px;min-height:44px;display:inline-flex;align-items:center;
+  transform:skewX(-8deg);transition:background .15s,color .15s;
+}
+.topnav a:hover,.topnav a.active{background:var(--white);color:var(--black)}
+@media(max-width:560px){
+  .topbar{padding:8px 10px;gap:6px}
+  .topnav{gap:0}
+  .topnav a{font-size:10.5px;letter-spacing:.02em;padding:12px 5px}
+  .brand{font-size:16px;padding:5px 12px 3px 9px}
+}
+
+/* ---------- hero / main menu ---------- */
+.hero{
+  position:relative;min-height:100svh;overflow:clip;
+  background:var(--red);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:96px clamp(18px,6vw,72px) 56px;
+}
+.hero::before{ /* halftone field, top-right (kept below the top edge so the header band stays solid red) */
+  content:"";position:absolute;inset:76px 0 45% 38%;
+  background-image:radial-gradient(rgba(0,0,0,.32) 2px,transparent 2.1px);
+  background-size:16px 16px;
+  -webkit-mask-image:linear-gradient(115deg,transparent 10%,#000 55%);
+          mask-image:linear-gradient(115deg,transparent 10%,#000 55%);
+}
+.hero::after{ /* giant black slash, bottom-left */
+  content:"";position:absolute;left:-12%;bottom:-24%;width:62%;height:58%;
+  background:var(--black);transform:rotate(-9deg);
+}
+.hero-slash2{ /* black wedge on the right, starting below the top edge: no vertical seam in the header band */
+  position:absolute;right:0;top:76px;width:32%;height:40%;
+  background:var(--black);opacity:.92;
+  clip-path:polygon(42% 0,100% 0,100% 100%,0 70%);
+}
+.hero-star{position:absolute;color:var(--white);animation:spin 14s linear infinite;z-index:1}
+.hero-star.s1{width:54px;top:12%;right:9%}
+.hero-star.s2{width:30px;bottom:20%;right:26%;color:var(--black);animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(28px,5vw,72px);align-items:center;max-width:1240px;margin:0 auto;width:100%}
+.kicker{
+  display:inline-block;background:var(--black);color:var(--white);
+  font-family:var(--mono);font-weight:700;font-size:12.5px;letter-spacing:.14em;
+  padding:7px 16px 7px 12px;transform:skewX(-10deg);
+  clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+.kicker b{color:var(--red2)}
+h1.name{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(84px,17vw,218px);line-height:.92;letter-spacing:.01em;
+  transform:skewX(-6deg) rotate(-2deg);transform-origin:left center;
+  margin:14px 0 6px;color:var(--white);
+  text-shadow:7px 7px 0 var(--black);
+}
+h1.name .tz{color:var(--black);text-shadow:7px 7px 0 var(--white)}
+.tagline{
+  font-family:var(--display);font-size:clamp(21px,3.6vw,36px);letter-spacing:.03em;
+  transform:skewX(-6deg);text-transform:uppercase;
+}
+.tagline span{background:var(--white);color:var(--black);padding:1px 12px 0 8px;display:inline-block;transform:rotate(-1deg)}
+.dialogue{
+  margin-top:26px;max-width:520px;background:var(--white);color:var(--black);
+  border:4px solid var(--black);padding:18px 20px 16px;position:relative;
+  transform:rotate(-1.2deg);box-shadow:9px 9px 0 var(--black);
+  font-size:16.5px;font-weight:600;
+}
+.dialogue::before{
+  content:"FRITZ";position:absolute;top:-17px;left:14px;
+  background:var(--black);color:var(--white);font-family:var(--display);
+  font-size:14px;letter-spacing:.12em;padding:4px 14px 2px;transform:skewX(-10deg);
+}
+.dialogue .handles{margin-top:10px;font-family:var(--mono);font-size:13px;font-weight:700}
+.dialogue .handles a{text-decoration:none;border-bottom:3px solid var(--red)}
+.dialogue .handles a:hover{background:var(--red);color:var(--white)}
+
+/* main menu */
+.menu{display:flex;flex-direction:column;gap:14px;transform:rotate(-2deg)}
+.menu-label{
+  font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.3em;
+  color:var(--white);text-shadow:2px 2px 0 var(--black);margin-left:8px;
+}
+.menu-item{
+  position:relative;display:flex;align-items:center;gap:14px;text-decoration:none;
+  background:var(--black);color:var(--white);
+  font-family:var(--display);font-size:clamp(30px,4.6vw,46px);letter-spacing:.03em;
+  padding:12px 34px 9px 26px;min-height:64px;
+  clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);
+  filter:drop-shadow(3px 3px 0 rgba(255,255,255,.85));
+  transform:skewX(-8deg);
+  transition:transform .18s cubic-bezier(.2,1.6,.4,1),background .15s,color .15s;
+}
+.menu-item:nth-child(3){margin-left:26px}
+.menu-item:nth-child(4){margin-left:52px}
+.menu-item:nth-child(5){margin-left:78px}
+.menu-item .num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--red2);letter-spacing:.1em}
+.menu-item .star{width:26px;height:26px;flex:none;opacity:0;transform:rotate(-90deg) scale(.4);transition:opacity .15s,transform .25s cubic-bezier(.2,1.8,.4,1)}
+.menu-item:hover,.menu-item:focus-visible,.menu-item.active{
+  background:var(--white);color:var(--black);
+  transform:skewX(-8deg) translateX(16px) rotate(-1deg) scale(1.04);
+}
+.menu-item:hover .star,.menu-item:focus-visible .star,.menu-item.active .star{opacity:1;transform:rotate(0) scale(1);color:var(--red)}
+.menu-item:active{transform:skewX(-8deg) translateX(8px) scale(.98)}
+.scroll-hint{
+  position:relative;z-index:2;margin:44px auto 0;font-family:var(--mono);
+  font-size:12px;font-weight:700;letter-spacing:.28em;color:var(--white);
+  text-shadow:2px 2px 0 var(--black);animation:bob 1.6s ease-in-out infinite;
+}
+@keyframes bob{50%{transform:translateY(7px)}}
+@media(max-width:860px){
+  .hero-inner{grid-template-columns:1fr}
+  .menu{margin-top:6px}
+  .menu-item:nth-child(3){margin-left:14px}
+  .menu-item:nth-child(4){margin-left:28px}
+  .menu-item:nth-child(5){margin-left:42px}
+  .hero::after{width:78%;height:40%;bottom:-34%}
+}
+
+/* ---------- marquee ---------- */
+.marquee-wrap{overflow:hidden;background:var(--red)}
+.marquee{background:var(--black);border-block:4px solid var(--white);overflow:hidden;transform:rotate(-1.1deg);width:104%;margin-left:-2%;position:relative;z-index:3}
+.marquee-track{display:flex;width:max-content;animation:slide 22s linear infinite;padding:10px 0}
+.marquee span{font-family:var(--display);font-size:19px;letter-spacing:.1em;white-space:nowrap;padding-right:14px}
+.marquee span i{font-style:normal;color:var(--red2)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+section{position:relative;padding:clamp(72px,11vw,128px) clamp(18px,6vw,72px);overflow:clip;scroll-margin-top:56px}
+.wrap{max-width:1180px;margin:0 auto;position:relative;z-index:2}
+.sec-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:clamp(34px,5vw,56px)}
+.sec-num{
+  font-family:var(--display);font-size:clamp(52px,8vw,88px);line-height:.85;
+  color:transparent;-webkit-text-stroke:2.5px currentColor;transform:skewX(-8deg);
+}
+h2.sec-title{
+  font-family:var(--display);font-weight:400;text-transform:uppercase;
+  font-size:clamp(46px,9vw,96px);line-height:.9;letter-spacing:.01em;
+  transform:skewX(-6deg) rotate(-1.4deg);transform-origin:left bottom;
+}
+.sec-sub{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;opacity:.85;padding-bottom:10px}
+
+#projects{background:var(--black)}
+#projects::before{content:"";position:absolute;inset:0 55% 55% 0;
+  background-image:radial-gradient(rgba(230,0,18,.5) 2px,transparent 2.1px);background-size:16px 16px;
+  -webkit-mask-image:linear-gradient(140deg,#000,transparent 75%);mask-image:linear-gradient(140deg,#000,transparent 75%)}
+#projects h2{color:var(--white);text-shadow:6px 6px 0 var(--red)}
+#projects .sec-num{color:transparent;-webkit-text-stroke-color:var(--red2)}
+
+#skills{background:var(--red);color:var(--white)}
+#skills::before{content:"";position:absolute;right:-8%;top:-12%;width:42%;height:52%;background:var(--black);transform:rotate(11deg)}
+#skills h2{color:var(--white);text-shadow:6px 6px 0 var(--black)}
+#skills .sec-num{-webkit-text-stroke-color:var(--black)}
+
+#about{background:var(--paper);color:var(--black)}
+#about::before{content:"";position:absolute;inset:auto 0 0 58%;height:46%;
+  background-image:radial-gradient(rgba(230,0,18,.4) 2px,transparent 2.1px);background-size:16px 16px;
+  -webkit-mask-image:linear-gradient(320deg,#000,transparent 75%);mask-image:linear-gradient(320deg,#000,transparent 75%)}
+#about h2{color:var(--black);text-shadow:6px 6px 0 var(--red)}
+#about .sec-num{-webkit-text-stroke-color:var(--red)}
+
+#contact{background:var(--black)}
+#contact h2{color:var(--red2);text-shadow:6px 6px 0 var(--white)}
+#contact .sec-num{-webkit-text-stroke-color:var(--white)}
+
+/* reveal on scroll: glide in on the individual translate/rotate properties,
+   so each element keeps its own resting tilt (panel, about box, stats) instead
+   of straightening itself out, and hover transforms stay snappy and separate */
+section .reveal{
+  --rd:0s;
+  translate:0 18px;rotate:-.35deg;
+  transition:translate .95s cubic-bezier(.22,1,.36,1),rotate .95s cubic-bezier(.22,1,.36,1),
+    transform .22s cubic-bezier(.2,1.4,.4,1),border-color .18s ease,background-color .18s ease,color .18s ease;
+  transition-delay:var(--rd),var(--rd),0s,0s,0s,0s;
+}
+section .reveal.in{translate:0 0;rotate:0deg}
+.reveal.d1{--rd:.07s}.reveal.d2{--rd:.14s}.reveal.d3{--rd:.21s}
+
+/* ---------- project cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+@media(max-width:920px){.cards{grid-template-columns:1fr;max-width:560px}}
+.card{
+  background:var(--ink);border:3px solid var(--white);position:relative;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%);
+  transition:transform .2s cubic-bezier(.2,1.4,.4,1),border-color .15s;
+  display:flex;flex-direction:column;text-decoration:none;
+}
+.card:hover{transform:translateY(-8px) rotate(-1deg);border-color:var(--red2)}
+.card-art{
+  height:172px;position:relative;overflow:hidden;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  border-bottom:3px solid var(--white);
+}
+.card-art .big{
+  font-family:var(--display);font-size:64px;line-height:1;transform:skewX(-8deg) rotate(-3deg);
+  text-shadow:5px 5px 0 var(--black);position:relative;z-index:2;text-align:center;
+}
+.art-code{background:var(--red)}
+.art-code::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.3) 1.8px,transparent 1.9px);background-size:13px 13px}
+.art-api{background:var(--white);color:var(--black)}
+.art-api .big{text-shadow:5px 5px 0 var(--red)}
+.art-api::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.18) 1.8px,transparent 1.9px);background-size:13px 13px}
+.art-vend{background:#1d1d21}
+.art-vend::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(230,0,18,.55) 2px,transparent 2.1px);background-size:15px 15px}
+.card-body{padding:20px 20px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.chip{
+  align-self:flex-start;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.16em;
+  background:var(--red);color:var(--white);padding:5px 12px 4px 9px;transform:skewX(-10deg);
+  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
+}
+.card h3{font-family:var(--display);font-weight:400;font-size:27px;letter-spacing:.02em;text-transform:uppercase;transform:skewX(-4deg)}
+.card p{color:#d8d8dc;font-size:15px}
+.card .code{font-family:var(--mono);font-size:12.5px;color:var(--grey);background:#000;padding:10px 12px;border-left:4px solid var(--red);white-space:pre-wrap;word-break:break-word}
+.card .go{margin-top:auto;font-family:var(--display);letter-spacing:.08em;font-size:15px;color:var(--red2)}
+.card:hover .go{color:var(--white)}
+
+/* ---------- skills / progress ---------- */
+.panel{
+  background:var(--black);border:4px solid var(--black);box-shadow:10px 10px 0 rgba(0,0,0,.45);
+  padding:clamp(20px,4vw,36px);transform:rotate(-.6deg);
+}
+.panel h3{font-family:var(--display);font-weight:400;font-size:clamp(24px,3.4vw,34px);letter-spacing:.03em;text-transform:uppercase;transform:skewX(-5deg);margin-bottom:6px}
+.panel .note{color:var(--grey);font-size:14.5px;margin-bottom:24px;max-width:640px}
+.segments{display:flex;gap:4px;margin:6px 0 10px}
+.seg{flex:1;height:34px;background:#2a2a2f;transform:skewX(-14deg);transition:background .3s}
+.seg.done{background:var(--white)}
+.seg.now{background:repeating-linear-gradient(-45deg,var(--red2) 0 8px,#8f000b 8px 16px);animation:stripes 1s linear infinite}
+@keyframes stripes{to{background-position:23px 0}}
+.seg-legend{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--grey);margin-bottom:30px;flex-wrap:wrap;gap:6px}
+.seg-legend b{color:var(--white)}
+.bar-row{margin-bottom:20px}
+.bar-top{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:15px;margin-bottom:7px;flex-wrap:wrap}
+.bar-top .st{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em}
+.bar{height:20px;background:#2a2a2f;transform:skewX(-14deg);overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);background:var(--white);transform:scaleX(0);transform-origin:left center;transition:transform 1.15s cubic-bezier(.22,1,.36,1) .25s}
+.bar i.red{background:repeating-linear-gradient(-45deg,var(--red2) 0 9px,#8f000b 9px 18px)}
+.in .bar i{transform:scaleX(1)}
+.covered{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+.covered span{
+  font-family:var(--mono);font-size:12.5px;font-weight:700;
+  border:2px solid var(--white);padding:6px 13px;transform:skewX(-8deg);
+  transition:background .13s,color .13s,transform .13s;
+}
+.covered span:hover{background:var(--white);color:var(--black);transform:skewX(-8deg) translateY(-3px) rotate(-1deg)}
+.covered-label{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.24em;color:var(--grey);margin-top:30px}
+
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(26px,5vw,60px);align-items:start}
+@media(max-width:860px){.about-grid{grid-template-columns:1fr}}
+.about-box{
+  background:var(--white);border:4px solid var(--black);box-shadow:10px 10px 0 var(--black);
+  padding:clamp(22px,4vw,34px);transform:rotate(-1deg);position:relative;
+}
+.about-box::before{
+  content:"FRITZ";position:absolute;top:-18px;left:16px;background:var(--red);color:var(--white);
+  font-family:var(--display);font-size:15px;letter-spacing:.14em;padding:5px 16px 3px;transform:skewX(-10deg);
+}
+.about-box p{font-size:17px;font-weight:600;margin-bottom:14px}
+.about-box p:last-child{margin-bottom:0}
+.about-box .hl{background:var(--black);color:var(--white);padding:0 7px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stats.single{grid-template-columns:1fr;align-self:stretch}
+.stats.single .stat{display:flex;flex-direction:column;justify-content:center;height:100%}
+.stat{
+  background:var(--black);color:var(--white);padding:20px 18px 16px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);
+  transition:transform .18s cubic-bezier(.2,1.5,.4,1),background .15s;
+}
+.stat:nth-child(2){background:var(--red);transform:rotate(1.2deg)}
+.stat:nth-child(3){transform:rotate(-1deg)}
+.stat:hover{transform:translateY(-6px) rotate(-1.4deg)}
+.stat .v{font-family:var(--display);font-size:clamp(32px,4.6vw,46px);line-height:1;transform:skewX(-6deg)}
+.stat .k{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin-top:8px}
+
+/* ---------- contact ---------- */
+.socials{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:760px){.socials{grid-template-columns:1fr}}
+.social{
+  display:flex;align-items:center;gap:20px;text-decoration:none;min-height:104px;
+  background:var(--white);color:var(--black);padding:24px 28px;
+  clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%);
+  transition:transform .18s cubic-bezier(.2,1.5,.4,1),background .15s,color .15s;
+}
+.social:nth-child(2){background:var(--red);color:var(--white)}
+.social:hover{transform:translateX(12px) rotate(-1deg) scale(1.02)}
+.social svg{width:46px;height:46px;flex:none}
+.social .s-name{font-family:var(--display);font-size:clamp(28px,4vw,40px);line-height:1;transform:skewX(-6deg)}
+.social .s-handle{font-family:var(--mono);font-weight:700;font-size:14px;margin-top:5px}
+.social .arrow{margin-left:auto;font-family:var(--display);font-size:34px}
+.contact-line{margin-top:34px;font-size:17px;font-weight:600;max-width:620px;color:#e6e6ea}
+.contact-line b{color:var(--red2)}
+
+/* ---------- footer ---------- */
+footer{
+  background:var(--red);padding:34px clamp(18px,6vw,72px) 44px;position:relative;overflow:clip;
+  display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
+}
+footer::before{content:"";position:absolute;inset:0 0 0 55%;
+  background-image:radial-gradient(rgba(0,0,0,.3) 1.8px,transparent 1.9px);background-size:14px 14px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.foot-name{font-family:var(--display);font-size:34px;transform:skewX(-6deg) rotate(-1.5deg);text-shadow:4px 4px 0 var(--black);position:relative;z-index:1}
+.foot-note{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.08em;position:relative;z-index:1}
+.to-top{
+  position:relative;z-index:1;background:var(--black);color:var(--white);text-decoration:none;
+  font-family:var(--display);letter-spacing:.08em;font-size:15px;padding:13px 22px 11px;min-height:48px;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transform:skewX(-8deg);
+  display:inline-flex;align-items:center;transition:background .15s,color .15s,transform .15s;
+}
+.to-top:hover{background:var(--white);color:var(--black);transform:skewX(-8deg) translateY(-4px)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  section .reveal{translate:none;rotate:none}
+  .bar i{transform:scaleX(1)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top">Fri<em>Tz</em> ★</a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#projects" data-nav="projects">PROJECTS</a>
+    <a href="#skills" data-nav="skills">SKILLS</a>
+    <a href="#about" data-nav="about">ABOUT</a>
+    <a href="#contact" data-nav="contact">CONTACT</a>
+  </nav>
+</header>
+
+<!-- ============ MAIN MENU ============ -->
+<div class="hero" id="top">
+  <div class="hero-slash2" aria-hidden="true"></div>
+  <svg class="hero-star s1" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0 58 38 98 26 64 50 98 74 58 62 50 100 42 62 2 74 36 50 2 26 42 38Z"/></svg>
+  <svg class="hero-star s2" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0 58 38 98 26 64 50 98 74 58 62 50 100 42 62 2 74 36 50 2 26 42 38Z"/></svg>
+
+  <div class="hero-inner">
+    <div>
+      <span class="kicker">DAY <b id="dayNum">67</b> / LEARNING RUST 🦀</span>
+      <h1 class="name">Fri<span class="tz">Tz</span></h1>
+      <p class="tagline">self-taught. <span>no cs degree.</span></p>
+      <div class="dialogue">
+        learning rust 🦀 self-taught, no cs degree. posting as i go.
+        <div class="handles">
+          <a href="https://github.com/fritzxn" target="_blank" rel="noopener">github.com/fritzxn</a>
+          &nbsp;·&nbsp;
+          <a href="https://x.com/fritzxn_rs" target="_blank" rel="noopener">@fritzxn_rs</a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="menu" aria-label="Main menu">
+      <span class="menu-label">★ MAIN MENU</span>
+      <a class="menu-item" href="#projects" data-nav="projects">
+        <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0 58 38 98 26 64 50 98 74 58 62 50 100 42 62 2 74 36 50 2 26 42 38Z"/></svg>
+        PROJECTS <span class="num">01</span>
+      </a>
+      <a class="menu-item" href="#skills" data-nav="skills">
+        <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0 58 38 98 26 64 50 98 74 58 62 50 100 42 62 2 74 36 50 2 26 42 38Z"/></svg>
+        SKILLS <span class="num">02</span>
+      </a>
+      <a class="menu-item" href="#about" data-nav="about">
+        <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0 58 38 98 26 64 50 98 74 58 62 50 100 42 62 2 74 36 50 2 26 42 38Z"/></svg>
+        ABOUT <span class="num">03</span>
+      </a>
+      <a class="menu-item" href="#contact" data-nav="contact">
+        <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0 58 38 98 26 64 50 98 74 58 62 50 100 42 62 2 74 36 50 2 26 42 38Z"/></svg>
+        CONTACT <span class="num">04</span>
+      </a>
+    </nav>
+  </div>
+  <p class="scroll-hint" aria-hidden="true">▼ SCROLL ▼</p>
+</div>
+
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee"><div class="marquee-track" id="marqueeTrack"></div></div>
+</div>
+
+<!-- ============ 01 PROJECTS ============ -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">Projects</h2>
+      <span class="sec-sub">what i build ★</span>
+    </div>
+
+    <div class="cards">
+      <a class="card reveal" href="https://github.com/fritzxn/An-I-O-Project" target="_blank" rel="noopener">
+        <div class="card-art art-code"><span class="big">I/O</span></div>
+        <div class="card-body">
+          <span class="chip">BUILT · ON GITHUB</span>
+          <h3>An I/O project</h3>
+          <p>a command line tool that works with files and command line input/output. built to practice the concepts properly.</p>
+          <p class="code">reads files. takes input.
+prints output.</p>
+          <span class="go">SEE THE CODE →</span>
+        </div>
+      </a>
+
+      <a class="card reveal d1" href="https://github.com/fritzxn/threads_practice" target="_blank" rel="noopener">
+        <div class="card-art art-vend"><span class="big">THREADS</span></div>
+        <div class="card-body">
+          <span class="chip">BUILT · ON GITHUB</span>
+          <h3>Threads practice</h3>
+          <p>learning threads in rust. chapter 16 stuff, channels and shared state included.</p>
+          <p class="code">let counter = Arc::new(Mutex::new(0));
+// it printed 10.</p>
+          <span class="go">SEE THE CODE →</span>
+        </div>
+      </a>
+
+      <a class="card reveal d2" href="https://github.com/fritzxn/median_and_mode" target="_blank" rel="noopener">
+        <div class="card-art art-api"><span class="big">MEDIAN<br>+ MODE</span></div>
+        <div class="card-body">
+          <span class="chip">BUILT · ON GITHUB</span>
+          <h3>Median and mode</h3>
+          <p>median and mode of a list of integers. vector plus a hash map. chapter 8 exercise.</p>
+          <p class="code">sort the list, take the middle.
+count the rest in a hash map.</p>
+          <span class="go">SEE THE CODE →</span>
+        </div>
+      </a>
+
+      <a class="card reveal" href="https://github.com/fritzxn/guessing_game" target="_blank" rel="noopener">
+        <div class="card-art art-code"><span class="big">GUESS</span></div>
+        <div class="card-body">
+          <span class="chip">BUILT · ON GITHUB</span>
+          <h3>Guessing game</h3>
+          <p>the guessing game from the book. where it started.</p>
+          <p class="code">guess a number.
+too low. too high. got it.</p>
+          <span class="go">SEE THE CODE →</span>
+        </div>
+      </a>
+
+      <a class="card reveal d1" href="https://github.com/fritzxn/F_to_c_converter" target="_blank" rel="noopener">
+        <div class="card-art art-api"><span class="big">°F → °C</span></div>
+        <div class="card-body">
+          <span class="chip">BUILT · ON GITHUB</span>
+          <h3>F to C converter</h3>
+          <p>fahrenheit to celsius converter in rust. small, but mine.</p>
+          <p class="code">in: fahrenheit
+out: celsius</p>
+          <span class="go">SEE THE CODE →</span>
+        </div>
+      </a>
+
+      <a class="card reveal d2" href="https://github.com/fritzxn/christmas-carol" target="_blank" rel="noopener">
+        <div class="card-art art-vend"><span class="big">12 DAYS</span></div>
+        <div class="card-body">
+          <span class="chip">BUILT · ON GITHUB</span>
+          <h3>Christmas carol</h3>
+          <p>prints the twelve days of christmas. loops practice that got festive.</p>
+          <p class="code">on the first day...
+...and a partridge.</p>
+          <span class="go">SEE THE CODE →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 SKILLS ============ -->
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Skills</h2>
+      <span class="sec-sub">chapter by chapter ★</span>
+    </div>
+
+    <div class="panel reveal" id="progressPanel">
+      <h3>the rust book, 21 chapters</h3>
+      <p class="note">going through <i>the rust programming language</i>. 16 chapters done. async next.</p>
+
+      <div class="segments" id="segments" role="img" aria-label="16 of 21 chapters done, chapter 17 in progress"></div>
+      <div class="seg-legend">
+        <span><b>■</b> CH. 1–16 DONE</span>
+        <span><b>▨</b> CH. 17 ASYNC, IN PROGRESS</span>
+        <span>□ CH. 18–21 UP NEXT</span>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-top"><span>Chapters 1–16 · ownership → threads &amp; shared state</span><span class="st">DONE ✓</span></div>
+        <div class="bar"><i style="--w:100%"></i></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-top"><span>Chapter 17 · async / await</span><span class="st">IN PROGRESS</span></div>
+        <div class="bar"><i class="red" style="--w:14%"></i></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-top"><span>Chapters 18–21 · OOP, patterns, advanced, final project</span><span class="st">UP NEXT</span></div>
+        <div class="bar"><i style="--w:0%"></i></div>
+      </div>
+
+      <p class="covered-label">COVERED SO FAR ★</p>
+      <div class="covered">
+        <span>ownership</span><span>borrowing</span><span>lifetimes</span>
+        <span>structs &amp; enums</span><span>error handling</span>
+        <span>generics &amp; traits</span><span>closures &amp; iterators</span>
+        <span>smart pointers</span><span>Box / Rc / RefCell</span>
+        <span>threads</span><span>channels · mpsc</span><span>Arc&lt;Mutex&lt;T&gt;&gt;</span>
+        <span>Send &amp; Sync</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 ABOUT ============ -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">About</h2>
+      <span class="sec-sub">who is fritz ★</span>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-box reveal">
+        <p>i'm fritz. self-taught, no cs degree. posting what i build as i go.</p>
+      </div>
+
+      <div class="stats single">
+        <div class="stat reveal d1"><div class="v">0</div><div class="k">cs degrees</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 CONTACT ============ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Contact</h2>
+      <span class="sec-sub">find me here ★</span>
+    </div>
+
+    <div class="socials">
+      <a class="social reveal" href="https://github.com/fritzxn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.68.41.07.78-.18.78-.4v-2.17c0-.55.21-.79.79-.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        <span><span class="s-name">GITHUB</span><span class="s-handle" style="display:block">github.com/fritzxn</span></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="social reveal d1" href="https://x.com/fritzxn_rs" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2.1h3.4l-7.4 8.5 8.7 11.3h-6.8l-5.3-6.9-6.1 6.9H2l7.9-9.1L1.5 2.1h7l4.8 6.3 5.6-6.3Zm-1.2 17.8h1.9L7.4 4H5.4l12.3 15.9Z"/></svg>
+        <span><span class="s-name">X</span><span class="s-handle" style="display:block">@fritzxn_rs</span></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <p class="contact-line reveal">follow the day count on X, watch the code land on GitHub.</p>
+  </div>
+</section>
+
+<footer>
+  <span class="foot-name">FriTz ★</span>
+  <span class="foot-note">learning rust 🦀 · day by day, chapter by chapter</span>
+  <a class="to-top" href="#top">↑ BACK TO MENU</a>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* day count: day 1 = 20 Oct 2026, first repo on GitHub. Updates itself daily. */
+  var startDay = Date.UTC(2026, 9, 20);
+  var now = new Date();
+  var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  var dayCount = Math.floor((today - startDay) / 86400000) + 1;
+  if (dayCount < 1) dayCount = 1;
+  document.getElementById("dayNum").textContent = dayCount;
+
+  /* marquee content (duplicated once for a seamless loop) */
+  var words = "LEARNING RUST <i>★</i> BUILDING IN PUBLIC <i>★</i> DAY " + dayCount + " <i>★</i> CHAPTER 16 DONE <i>★</i> NEXT: ASYNC <i>★</i> NO CS DEGREE <i>★</i> ";
+  document.getElementById("marqueeTrack").innerHTML =
+    "<span>" + words.repeat(3) + "</span><span>" + words.repeat(3) + "</span>";
+
+  /* chapter segments: 16 done, 17 in progress, 18-21 upcoming */
+  var segWrap = document.getElementById("segments");
+  for (var i = 1; i <= 21; i++) {
+    var s = document.createElement("span");
+    s.className = "seg" + (i <= 16 ? " done" : i === 17 ? " now" : "");
+    s.title = "Chapter " + i + (i <= 16 ? ", done" : i === 17 ? ", in progress" : ", up next");
+    segWrap.appendChild(s);
+  }
+
+  /* top bar solid after leaving the hero */
+  var topbar = document.getElementById("topbar");
+  function onScroll(){ topbar.classList.toggle("scrolled", window.scrollY > window.innerHeight * 0.72); }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+
+  /* reveal on scroll */
+  var revealEls = document.querySelectorAll(".reveal");
+  if (reduced || !("IntersectionObserver" in window)) {
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.01, rootMargin: "0px 0px 10% 0px"});
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+
+  /* highlight the current section in both menus */
+  var navLinks = document.querySelectorAll("[data-nav]");
+  if ("IntersectionObserver" in window) {
+    var so = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          navLinks.forEach(function(a){
+            a.classList.toggle("active", a.getAttribute("data-nav") === e.target.id);
+          });
+        }
+      });
+    }, {rootMargin: "-38% 0px -52% 0px"});
+    ["projects","skills","about","contact"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) so.observe(el);
+    });
+  }
+
+  /* pointer tilt on project cards (fine pointers only) */
+  if (!reduced && window.matchMedia("(pointer: fine)").matches) {
+    document.querySelectorAll(".card").forEach(function(card){
+      card.addEventListener("pointermove", function(ev){
+        var r = card.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width - 0.5;
+        var y = (ev.clientY - r.top) / r.height - 0.5;
+        card.style.transform = "translateY(-8px) rotate(" + (x * 2.4 - 0.6) + "deg) perspective(700px) rotateX(" + (-y * 5) + "deg) rotateY(" + (x * 5) + "deg)";
+      });
+      card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
+    });
+  }
+})();
+</script>
+</body>
+</html>
